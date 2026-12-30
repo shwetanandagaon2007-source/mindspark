@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MindSpark</title>
+<meta name="claude:search" content="MindSpark is a brain-training game with memory, logic, concentration, problem-solving and speed challenges. Players answer timed questions, earn titles and track progress in a bright candy-style design.">
+<style>
+:root{--card:#ffffff14;--bg:radial-gradient(circle at 15% 0%,#7c3aed99,transparent 55%),radial-gradient(circle at 100% 100%,#0ea5e966,transparent 55%),#17153b}
+.dark{--card:#ffffff0f;--bg:radial-gradient(circle at 50% 0%,#4c1d9577,transparent 60%),#090a16}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font-family:Poppins,system-ui,sans-serif;background:var(--bg) fixed;text-align:center}
+#app{max-width:440px;margin:auto;padding:16px;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.c{background:var(--card);border:1px solid #fff3;border-radius:20px;padding:14px;margin:10px 0}
+button{font:600 1rem inherit;font-family:inherit;color:#fff;background:var(--card);border:1px solid #fff4;border-radius:16px;padding:13px;width:100%;margin:5px 0;cursor:pointer}
+button:active{transform:scale(.97)}
+.p{background:#facc15;color:#2e1065;border:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g button{margin:0}
+.ok{background:#16a34a}.no{background:#dc2626}
+.big{font-size:2rem;margin:8px;white-space:pre-line}
+.bar{height:8px;background:#fff3;border-radius:8px}.bar i{display:block;height:100%;background:#facc15;border-radius:8px}
+.t{font-size:5rem;animation:pop 1s infinite alternate}@keyframes pop{to{transform:scale(1.15)}}
+.f{position:fixed;top:-12px;width:9px;height:14px;animation:fall 3s linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+body{color:#3b0764;font-weight:600;background:linear-gradient(#5cd0ff,#bfeaff 45%,#ffc2e2) fixed}
+body:before{content:"";position:fixed;left:-25%;right:-25%;bottom:-90px;height:210px;border-radius:50%;background:linear-gradient(#8be327,#2f9e0f);z-index:-1}
+h1,h2,h3{color:#fff;font-weight:900;text-shadow:0 3px 0 #c0267a,0 6px 12px #0004}h1{font-size:3rem;margin:4px}
+.c{background:#fff;border:4px solid #ff6fb5;box-shadow:0 7px 0 #c0267a55}
+button{border:3px solid #fff;border-radius:40px;font-weight:800;text-shadow:0 2px 2px #0005;background:linear-gradient(#c084fc,#7e22ce);box-shadow:0 6px 0 #4c1d95,inset 0 8px 8px #fff5;margin:7px 0}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #4c1d95}
+.p{color:#fff;background:linear-gradient(#a3e635,#3f9b0b);box-shadow:0 6px 0 #25610a,inset 0 8px 8px #fff6;font-size:1.25rem}
+.g{gap:10px}.g button:nth-child(4n+1){background:linear-gradient(#ff8ac4,#db2777)}.g button:nth-child(4n+2){background:linear-gradient(#60c8ff,#1d6fe0)}.g button:nth-child(4n+3){background:linear-gradient(#ffc247,#ea6a0c)}
+button.ok{background:#16a34a!important;animation:pop .3s 2 alternate}button.no{background:#dc2626!important}
+.bar{background:#fff;height:14px;border:2px solid #ff6fb5}.bar i{background:linear-gradient(90deg,#facc15,#fb7185)}
+.gems span{display:inline-block;font-size:2rem;margin:0 6px;animation:hop 1.2s ease-in-out infinite alternate}.gems span:nth-child(even){animation-delay:.6s}@keyframes hop{to{transform:translateY(-12px) rotate(12deg)}}
+.dark{color:#fff;background:linear-gradient(#1e1b4b,#4c1d95 60%,#831843) fixed}.dark .c{background:#2e1065}.dark .bar{background:#1e1b4b}
+
+body:not(.dark){background:linear-gradient(160deg,#22d3ee,#818cf8 35%,#e879f9 68%,#fb923c) fixed}
+.k0,.k1,.k2,.k3,.k4{color:#fff;text-shadow:0 2px 3px #0007;border-color:#fff}
+.c.k0{background:linear-gradient(135deg,#ec4899,#8b5cf6)}.c.k1{background:linear-gradient(135deg,#f59e0b,#ef4444)}.c.k2{background:linear-gradient(135deg,#06b6d4,#2563eb)}.c.k3{background:linear-gradient(135deg,#22c55e,#0f766e)}.c.k4{background:linear-gradient(135deg,#f43f5e,#7c3aed)}
+:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app'),LV=['Beginner','Easy','Medium','Hard','Expert'];
+const CAT={mem:['🧩 Memory','Memory Master'],log:['💡 Logic','Logic Genius'],con:['🎯 Concentration','Focus Champion'],sol:['🔍 Problem Solving','Brain Power Legend'],spd:['⚡ Speed','Speed Star']};
+const fresh=()=>({score:0,games:0,high:0,streak:0,day:'',daily:'',sound:1,music:0,dark:0,lv:{mem:0,log:0,con:0,sol:0,spd:0},best:{},badges:[],hist:[],st:{}});
+const INFO={mem:['Look, remember, then pick what you saw: numbers, colours, sequences, pictures and patterns.','Sharpens short-term memory'],log:['Find the next or missing number and solve reasoning sums.','Builds logical thinking'],con:['Find the odd one, spot the difference and count symbols.','Improves focus and observation'],sol:['Riddles, brain teasers and decision puzzles.','Trains critical thinking'],spd:['Quick sums and fast matching with a short timer.','Boosts calculation speed']};
+let S=fresh(),G,T,AC,MT,rnd=Math.random;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('mindspark')))}catch(e){}
+const save=()=>{try{localStorage.setItem('mindspark',JSON.stringify(S))}catch(e){}};
+const R=n=>Math.floor(rnd()*n),pick=a=>a[R(a.length)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=(o=0)=>new Date(Date.now()-o*864e5).toDateString();
+function tone(f,d=.15){try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function music(){clearInterval(MT);let i=0;if(S.music)MT=setInterval(()=>tone([262,330,392,330][i++%4],.35),600)}
+function nums(a,s=4){const o=new Set([a]);while(o.size<4)o.add(a+R(s*2+1)-s);return[...o]}
+function opts(a,pool){return mix([a,...mix(pool.filter(x=>x!==a)).slice(0,3)])}
+const E=['🍎','🚀','🐘','🌵','🎸','⚽','🦋','🍩','🔑','🌙','🐠','🎈'],COL=['🔴','🔵','🟢','🟡','🟣','🟠'];
+const RID=[['What has hands but cannot clap?','Clock','Tree','River','Chair'],['What gets wetter as it dries?','Towel','Sun','Sand','Paper'],['What has keys but opens no door?','Piano','Map','Lock','Car'],['The more you take, the more you leave behind. What?','Footsteps','Money','Time','Books'],['What has a neck but no head?','Bottle','Snake','Shirt button','Spoon'],['You overtake the 2nd runner. Your place?','2nd','1st','3rd','Last'],['All roses are flowers. Some flowers fade. So surely:','Roses are flowers','All roses fade','No rose fades','All flowers are roses'],['A farmer has 17 sheep; all but 9 run away. Left?','9','8','17','0'],['Exam in 1 hour. Best choice?','Revise key points','Start a new chapter','Sleep the full hour','Scroll phone'],['3 switches, 1 bulb in another room. One visit. What helps?','Feel the bulb’s heat','Count the wires','Shout','Flip all at once'],['Heavier: 1 kg iron or 1 kg cotton?','Same','Iron','Cotton','Depends on colour'],['A bat and ball cost ₹110. Bat is ₹100 more than ball. Ball?','₹5','₹10','₹15','₹1']];
+function make(k,l){
+ const num=x=>({a:x,o:mix(nums(x))});
+ if(k=='mem'){const t=R(5),n=3+l;
+  if(t==0){const s=Array.from({length:n+1},()=>R(10)).join('');const o=new Set([s]);while(o.size<4)o.add(mix(s.split('')).map((d,i)=>i?d:R(10)).join(''));return{show:s,q:'Which number did you see?',a:s,o:mix([...o])}}
+  if(t==3){const s=mix(E).slice(0,n),a=pick(E.filter(x=>!s.includes(x)));return{show:s.join(' '),q:'Which picture was NOT shown?',a,o:opts(a,[a,...s])}}
+  const p=t==1?COL:t==2?['▲','■','●','★','◆']:['⬛','⬜'];const s=Array.from({length:t==4?n+2:n},()=>pick(p)),a=s.join('');const o=new Set([a]);while(o.size<4){const w=[...s],i=R(w.length);w[i]=pick(p.filter(x=>x!==w[i]));o.add(w.join(''))}
+  return{show:a,q:['','Pick the same colours','Pick the same sequence','','Pick the same pattern'][t],a,o:mix([...o])}}
+ if(k=='log'){const t=R(4),a=1+R(5+l*3),d=2+R(2+l*2);
+  if(t==0){const s=[0,1,2,3].map(i=>a+d*i);return{q:'Next number?\n'+s.join(', ')+', ?',...num(a+d*4)}}
+  if(t==1){const m=2+(l>2),s=[0,1,2,3,4].map(i=>a*m**i),x=s[2];s[2]='?';return{q:'Missing number?\n'+s.join(', '),...num(x)}}
+  if(t==2){const n=2+R(3+l);return{q:'Pattern?\n'+[0,1,2].map(i=>(n+i)**2).join(', ')+', ?',...num((n+3)**2)}}
+  return{q:`A is ${d} years older than B. B is ${a+5}. A’s age in ${l+2} years?`,...num(a+5+d+l+2)}}
+ if(k=='con'){const t=R(3),n=9+l*4,[x,y]=pick([['😀','😃'],['O','Q'],['🌕','🌝'],['E','F'],['6','9']]);
+  if(t==0){const p=R(n)+1,s=Array(n).fill(x);s[p-1]=y;return{q:'Position of the different one?\n'+s.join(' '),...num(p)}}
+  if(t==1){const s=Array.from({length:6+l},()=>pick(E)),p=R(s.length),w=[...s];w[p]=pick(E.filter(e=>e!==s[p]));return{q:'Spot the difference: which position?\n'+s.join('')+'\n'+w.join(''),...num(p+1)}}
+  const s=Array.from({length:n},()=>pick(E.slice(0,4))),e=pick(s);return{q:`How many ${e}?\n`+s.join(' '),...num(s.filter(v=>v==e).length)}}
+ if(k=='sol'){const r=pick(RID);return{q:r[0],a:r[1],o:mix(r.slice(1))}}
+ const a=2+R(8+l*6),b=2+R(8+l*3),t=R(3);
+ if(t==2){const e=pick(E);return{q:'Fast match: '+e,a:e,o:opts(e,E)}}
+ return{q:`${a} ${t?'×':'+'} ${b} = ?`,...num(t?a*b:a+b)}}
+function view(h){clearTimeout(T);clearInterval(T);app.innerHTML=h;app.style.animation='none';app.offsetWidth;app.style.animation='';scrollTo(0,0)}
+const back=`<button onclick="home()">🏠 Home</button>`;
+function home(){const lv=Math.floor(Object.values(S.lv).reduce((a,b)=>a+b)/5);
+ view(`<div class="gems"><span>💎</span><span>⭐</span><span style="font-size:4rem">🧠</span><span>⭐</span><span>💎</span></div><h1>MindSpark</h1><p>Your Mind, Your Talent, Your Victory! 🏆</p>
+ <div class="c">⭐ ${S.score} points · 🔥 ${S.day==day()||S.day==day(1)?S.streak:0} day streak<br>Level: ${LV[lv]}<div class="bar"><i style="width:${(lv+1)*20}%"></i></div></div>
+ <button class="p" onclick="cats()">▶ Play Now</button><button onclick="daily()">🌟 Daily Brain Challenge</button><button onclick="talent()">🏆 Mind Talent Show</button>
+ <button onclick="how()">📖 How to play</button><div class="g"><button onclick="dash()">📊 Dashboard</button><button onclick="settings()">⚙️ Settings</button></div>`)}
+function cats(){view('<h2>Choose a challenge</h2>'+Object.entries(CAT).map(([k,v])=>`<div class="c k${Object.keys(CAT).indexOf(k)}"><h3>${v[0]}</h3><p>${INFO[k][0]}</p><p>✨ ${INFO[k][1]}<br>Level: ${LV[S.lv[k]]} · Best: ${S.best[k]||0}</p><div class="g"><button class="p" onclick="start('${k}')">Play</button><button onclick="start('${k}',1)">Practice ∞</button></div></div>`).join('')+back)}
+function daily(){view(`<div class="t">🌟</div><h2>Daily Challenge</h2><p>${S.daily==day()?'Today’s reward collected. Come back tomorrow! You can still replay.':'A small step daily makes a sharp mind. Reward: +50 points and a badge.'}</p><button class="p" onclick="start('day')">Start today’s 10</button>`+back)}
+function talent(){view(`<div class="t">🏆</div><h2>Mind Talent Show</h2><p>Every challenge reveals your hidden talent.</p><div class="c">${S.badges.join('<br>')||'Score 80% in a challenge to earn your first title.'}</div><button class="p" onclick="cats()">Compete now</button>`+back)}
+function how(){view(`<h2>📖 How to play</h2><div class="c">1. Choose a challenge.<br>2. Read the question and tap an answer.<br>3. Answer 10 questions before time runs out.</div><div class="c">⭐ <b>Points</b><br>10 × level + seconds left for each correct answer.</div><div class="c">📈 <b>Levels</b><br>${LV.join(' → ')}<br>Score 80% to go up. Below 40% goes down one.</div><div class="c">🏆 <b>Rewards</b><br>60%: winner screen · 80%: category title · 100%: Champion screen<br>Daily challenge: +50 points</div><div class="c">♾️ <b>Practice</b><br>No timer, unlimited questions.</div>`+back)}
+function start(k,practice){
+ G={k,practice,i:0,score:0,ok:0,n:0,t0:Date.now()};
+ if(k=='day'){let s=[...day()].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);rnd=()=>(s=(s*1664525+1013904223)>>>0)/2**32;G.list=Array.from({length:10},(_,i)=>make(Object.keys(CAT)[i%5],2));rnd=Math.random}
+ next()}
+function next(){
+ if(!G.practice&&G.i==10)return end();
+ const l=G.k=='day'?2:S.lv[G.k],q=G.q=G.list?G.list[G.i]:make(G.k,l);G.i++;G.l=l;
+ if(q.show){view(`<h3>Memorise!</h3><div class="c big">${q.show}</div><button onclick="home()">Exit</button>`);T=setTimeout(ask,3500-l*350)}else ask()}
+function ask(){const q=G.q;
+ view(`<div class="bar"><i style="width:${G.practice?100:G.i*10}%"></i></div><p>Question ${G.i}${G.practice?'':'/10'} · Score ${G.score} <b id="tm"></b></p><div class="c"><small>Choose the correct answer</small><div class="big">${q.q}</div></div><div class="g">${q.o.map((o,i)=>`<button class="op" onclick="answer(${i})">${o}</button>`).join('')}</div><p id="fb" aria-live="polite"></p><div id="nx"></div><button onclick="${G.practice?'end()':'home()'}">${G.practice?'Finish practice':'Exit'}</button>`);
+ G.left=G.k=='spd'?10-G.l:30-G.l*2;G.done=0;
+ if(!G.practice){const tick=()=>{document.getElementById('tm').textContent='· ⏱ '+G.left+'s';if(G.left--<=0)answer(-1)};tick();if(!G.done)T=setInterval(tick,1000)}}
+function answer(i){if(G.done)return;G.done=1;clearInterval(T);const q=G.q,b=document.querySelectorAll('.op'),ok=i>=0&&q.o[i]===q.a;
+ G.n++;if(ok){G.ok++;G.score+=10*(G.l+1)+(G.practice?0:Math.max(0,G.left))}else if(i>=0)b[i].classList.add('no');
+ b[q.o.indexOf(q.a)].classList.add('ok');if(S.sound)tone(ok?880:180);
+ document.getElementById('fb').textContent=ok?'✅ Correct! Brilliant.':(i<0?'⏰ Time up. ':'❌ Not quite. ')+'Answer: '+q.a;
+ document.getElementById('nx').innerHTML='<button class="p" onclick="next()">Next question ➜</button>'}
+function end(){
+ if(!G.n)return home();
+ const k=G.k,acc=Math.round(G.ok/G.n*100),sec=Math.round((Date.now()-G.t0)/1000),prev=S.best[k]||0,earn=[];
+ if(!G.practice){
+  S.games++;if(S.day!=day()){S.streak=S.day==day(1)?S.streak+1:1;S.day=day()}
+  S.best[k]=Math.max(prev,G.score);S.high=Math.max(S.high,G.score);S.score+=G.score;
+  if(k=='day'){if(S.daily!=day()){S.daily=day();S.score+=50;earn.push('🌟 Daily Champion')}}
+  else{if(acc>=80){S.lv[k]=Math.min(4,S.lv[k]+1);earn.push('🏅 '+CAT[k][1])}else if(acc<40)S.lv[k]=Math.max(0,S.lv[k]-1);const s=S.st[k]||[0,0];S.st[k]=[s[0]+G.ok,s[1]+G.n]}
+  if(acc==100)earn.push('🧠 Brain Power Legend');
+  S.badges=[...new Set([...S.badges,...earn])];S.hist=[{k,s:G.score,acc,d:day()},...S.hist].slice(0,8);save()}
+ const win=acc>=60;
+ view(`<div class="t">${acc==100?'👑':win?'🏆':'💪'}</div><h2>${acc==100?'PERFECT CHAMPION!':win?'🏆 MIND TALENT SHOW WINNER!':'Good effort, keep going!'}</h2><p><b>Your Mind, Your Talent, Your Victory!</b><br>Every challenge reveals your hidden talent.</p>
+ <div class="c">Score: <b>${G.score}</b><br>Correct: ${G.ok} · Incorrect: ${G.n-G.ok}<br>Accuracy: ${acc}%<br>Time: ${sec}s<br>Personal best: ${S.best[k]||0}${!G.practice&&prev?`<br>vs previous best: ${G.score-prev>=0?'+':''}${G.score-prev}`:''}</div>
+ <p>${earn.join('<br>')}</p><p>${acc>=80?'Outstanding performance!':win?'Solid work. Aim for 80% to level up.':'Try practice mode, then come back stronger.'}</p><button class="p" onclick="start('${k}',${G.practice?1:0})">🔁 Replay</button>`+back);
+ if(win){if(S.sound)[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f),i*150));for(let i=0;i<60;i++){const c=document.createElement('i');c.className='f';c.style.cssText=`left:${R(100)}%;background:hsl(${R(360)},90%,60%);animation-delay:${rnd()}s`;app.appendChild(c)}}}
+function dash(){const pct=k=>{const s=S.st[k];return s?Math.round(s[0]/s[1]*100):0};
+ view(`<h2>📊 Dashboard</h2><div class="c">Games: ${S.games} · Highest: ${S.high}<br>Completed challenges: ${S.hist.length?S.games:0}</div><div class="c">${Object.keys(CAT).map(k=>`${CAT[k][0]}: ${pct(k)}% · ${LV[S.lv[k]]}<div class="bar"><i style="width:${pct(k)}%"></i></div>`).join('')}</div><div class="c"><b>Achievements</b><br>${S.badges.join('<br>')||'None yet'}</div><div class="c"><b>Recent history</b><br>${S.hist.map(h=>`${h.d.slice(4,10)} · ${h.k=='day'?'🌟 Daily':CAT[h.k][0]} · ${h.s} pts · ${h.acc}%`).join('<br>')||'Play a game to see it here'}</div>`+back)}
+function settings(sure){view(`<h2>⚙️ Settings</h2>${[['sound','🔊 Sound'],['music','🎵 Music'],['dark','🌙 Dark mode']].map(([k,n])=>`<button onclick="flip('${k}')">${n}: ${S[k]?'ON':'OFF'}</button>`).join('')}<button class="no" onclick="${sure?'reset()':'settings(1)'}">${sure?'Tap again to erase everything':'Reset game progress'}</button><div class="c">MindSpark trains memory, focus, logic and speed. Works offline, no login. Progress stays on this device.</div>`+back)}
+function flip(k){S[k]=S[k]?0:1;save();document.body.className=S.dark?'dark':'';if(k=='music')music();settings()}
+function reset(){S=fresh();save();music();document.body.className='';home()}
+document.body.className=S.dark?'dark':'';
+addEventListener('pointerdown',music,{once:true});
+view('<div class="t">🧠</div><h1>MindSpark</h1><p>Loading your challenges…</p>');T=setTimeout(home,900);
+</script>
+</body>
+</html>
